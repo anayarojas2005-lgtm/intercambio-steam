@@ -739,9 +739,9 @@
                         badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-steam-green/20 text-steam-green border border-steam-green/40";
                         
                         activeParticipantId = user.uid;
-                        await ensureParticipantProfileExists(user);
                         showAuthenticatedLayout();
                         subscribeToRealtimeData();
+                        await ensureParticipantProfileExists(user);
                     } else {
                         badge.textContent = "Firebase Listo";
                         badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-steam-blue/20 text-steam-blue border border-steam-blue/40";
@@ -752,10 +752,9 @@
                 console.error("Error inicializando Firebase:", error);
                 badge.textContent = "Error de Conexión";
                 badge.className = "text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40";
-                showToast("Error al conectar con Firebase. Revisa tu conexión o las reglas de Firestore.", "error");
+                showToast("Error al conectar con Firebase: " + error.message, "error");
             }
         }
-
         function showAuthScreen() {
             document.getElementById('authScreen').classList.remove('hidden');
             document.getElementById('authenticatedUserHeader').classList.add('hidden');
