@@ -1246,39 +1246,42 @@ searchDebounceTimer = setTimeout(async () => {
             }
         }
 
-        window.handleSaveProfile = async function(e) {
-            e.preventDefault();
-            if (!activeParticipantId || !db) return;
+       window.handleSaveProfile = async function(e) {
+    e.preventDefault();
+    if (!activeParticipantId || !db) return;
 
-            const newName = document.getElementById('profileNameInput').value.trim();
-            const assignedTargetId = document.getElementById('profileAssignedTargetSelect').value || null;
-            if (!newName) return;
+    const newName = document.getElementById('profileNameInput').value.trim();
+    const assignedTargetId = document.getElementById('profileAssignedTargetSelect').value || null;
+    if (!newName) return;
 
-            const btn = document.getElementById('btnSaveProfile');
-            btn.disabled = true;
+    const btn = document.getElementById('btnSaveProfile');
+    btn.disabled = true;
 
-            try {
-                const userDocRef = doc(db, 'users', activeParticipantId);
-                await updateDoc(userDocRef, {
-                    name: newName,
-                    assignedTargetId: assignedTargetId
-                });
-                if (assignedTargetId) selectedFriendId = assignedTargetId;
+    try {
+        const userDocRef = doc(db, 'users', activeParticipantId);
+        await setDoc(userDocRef, {
+            id: activeParticipantId,
+            email: currentUser?.email || "",
+            name: newName,
+            assignedTargetId: assignedTargetId
+        }, { merge: true });
 
-                const target = assignedTargetId ? participants.find(p => p.id === assignedTargetId) : null;
-                if (target) {
-                    showToast(`Perfil guardado. Tu destinatario asignado es ${target.name}.`, "success");
-                    switchTab('friends');
-                } else {
-                    showToast("Perfil actualizado correctamente.", "success");
-                }
-            } catch (err) {
-                console.error("Error guardando perfil:", err);
-                showToast("No se pudo actualizar el perfil.", "error");
-            } finally {
-                btn.disabled = false;
-            }
-        };
+        if (assignedTargetId) selectedFriendId = assignedTargetId;
+
+        const target = assignedTargetId ? participants.find(p => p.id === assignedTargetId) : null;
+        if (target) {
+            showToast(`Perfil guardado. Tu destinatario asignado es ${target.name}.`, "success");
+            switchTab('friends');
+        } else {
+            showToast("Perfil actualizado correctamente.", "success");
+        }
+    } catch (err) {
+        console.error("Error guardando perfil:", err);
+        showToast("No se pudo actualizar el perfil.", "error");
+    } finally {
+        btn.disabled = false;
+    }
+};
 
         // Barra de progreso de presupuesto: Mínimo obligatorio 45 | Referencia superior 60
         function renderBudgetTracker() {
