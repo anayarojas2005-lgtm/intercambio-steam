@@ -487,6 +487,7 @@
                     <div>
                         <h2 class="font-gamer text-2xl font-bold text-white uppercase">Configuración de Mi Perfil</h2>
                         <p id="profileEmailLabel" class="text-xs text-steam-muted">Cuenta conectada</p>
+                        <p id="dbStatusLabel" class="text-[10px] text-steam-muted mt-0.5"></p>
                     </div>
                 </div>
 
@@ -634,6 +635,18 @@
             measurementId: "G-11C9KLJEBS"
         };
 
+        // Nombre de la base de datos de Firestore (el que ves en Firebase > Firestore > Datos).
+        // Si tu base se llama "(default)" con paréntesis, cambia el valor a '(default)'.
+        const FIRESTORE_DATABASE_ID = 'default';
+
+        // Evita que una escritura se quede colgada para siempre sin avisar
+        function withTimeout(promise, ms = 10000) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('sin-respuesta-del-servidor')), ms))
+            ]);
+        }
+
         // Reglas de presupuesto del intercambio
         const BUDGET_MIN = 45.00;
         const BUDGET_MAX_REF = 60.00;
@@ -730,7 +743,7 @@
             try {
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                db = getFirestore(app); // base de datos predeterminada "(default)"
+                db = getFirestore(app, FIRESTORE_DATABASE_ID);
 
                 onAuthStateChanged(auth, async (user) => {
                     currentFirebaseUser = user;
@@ -814,13 +827,18 @@
                     if (!displayName) throw new Error("Por favor escribe tu nombre o apodo para el intercambio.");
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
                     const userDocRef = doc(db, 'users', cred.user.uid);
-                    await setDoc(userDocRef, {
-                        name: displayName,
-                        email: email,
-                        assignedTargetId: null,
-                        createdAt: Date.now()
-                    });
-                    showToast(`¡Cuenta creada! Bienvenido, ${displayName}`, "success");
+                    try {
+                        await withTimeout(setDoc(userDocRef, {
+                            name: displayName,
+                            email: email,
+                            assignedTargetId: null,
+                            createdAt: Date.now()
+                        }));
+                        showToast(`¡Cuenta creada! Bienvenido, ${displayName}`, "success");
+                    } catch (writeErr) {
+                        console.error("Error guardando perfil al registrar:", writeErr);
+                        showToast(`Cuenta creada, pero NO se guardó el perfil en la base "${FIRESTORE_DATABASE_ID}": ` + (writeErr.code || writeErr.message), "error");
+                    }
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                     showToast("¡Bienvenido de nuevo al intercambio!", "success");
@@ -860,19 +878,19 @@
             if (!db || !user) return;
             try {
                 const userDocRef = doc(db, 'users', user.uid);
-                const snap = await getDoc(userDocRef);
+                const snap = await withTimeout(getDoc(userDocRef));
                 if (!snap.exists()) {
                     const fallbackName = document.getElementById('authDisplayName')?.value.trim() || (user.email ? user.email.split('@')[0] : 'Participante');
-                    await setDoc(userDocRef, {
+                    await withTimeout(setDoc(userDocRef, {
                         name: fallbackName,
                         email: user.email || '',
                         assignedTargetId: null,
                         createdAt: Date.now()
-                    });
+                    }));
                 }
             } catch (e) {
                 console.error("Error verificando perfil:", e);
-                showToast("No se pudo crear tu perfil en la base de datos: " + (e.code || e.message), "error");
+                showToast(`No se pudo crear tu perfil en la base "${FIRESTORE_DATABASE_ID}": ` + (e.code || e.message), "error");
             }
         }
 
@@ -1236,6 +1254,8 @@ searchDebounceTimer = setTimeout(async () => {
             if (!me) return;
 
             document.getElementById('profileEmailLabel').textContent = me.email ? `Cuenta: ${me.email}` : 'Sesión activa';
+            document.getElementById('dbStatusLabel').textContent =
+                `Proyecto: ${firebaseConfig.projectId} • Base: ${FIRESTORE_DATABASE_ID} • Usuarios detectados: ${participants.length}`;
             // No pisar lo que el usuario está escribiendo cuando llegan actualizaciones en vivo
             const nameInput = document.getElementById('profileNameInput');
             if (document.activeElement !== nameInput) nameInput.value = me.name || '';
@@ -1268,12 +1288,12 @@ searchDebounceTimer = setTimeout(async () => {
 
     try {
         const userDocRef = doc(db, 'users', activeParticipantId);
-        await setDoc(userDocRef, {
+        await withTimeout(setDoc(userDocRef, {
             id: activeParticipantId,
             email: currentFirebaseUser?.email || "",
             name: newName,
             assignedTargetId: assignedTargetId
-        }, { merge: true });
+        }, { merge: true }));
 
         profileDraftTarget = undefined;
         if (assignedTargetId) selectedFriendId = assignedTargetId;
@@ -1287,7 +1307,7 @@ searchDebounceTimer = setTimeout(async () => {
         }
     } catch (err) {
         console.error("Error guardando perfil:", err);
-        showToast("No se pudo actualizar el perfil.", "error");
+        showToast(`No se pudo guardar en la base "${FIRESTORE_DATABASE_ID}": ` + (err.code || err.message), "error");
     } finally {
         btn.disabled = false;
     }
