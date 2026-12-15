@@ -119,10 +119,9 @@
                     </div>
                     <div class="leading-tight">
                         <p id="headerUserName" class="text-xs sm:text-sm font-bold text-white">Usuario</p>
-                        <p id="headerAssignedTargetText" class="text-[10px] text-steam-green font-semibold">Sin destinatario</p>
                     </div>
                 </div>
-                <button onclick="switchTab('profile')" title="Configurar mi perfil y a quién me toca regalar" 
+                <button onclick="switchTab('profile')" title="Configurar mi perfil" 
                     class="bg-steam-card hover:bg-steam-blue hover:text-steam-darkest text-steam-blue text-xs font-bold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
                     <i class="fa-solid fa-id-card"></i>
                     <span class="hidden md:inline">Mi Perfil</span>
@@ -269,21 +268,6 @@
     <!-- =================================================================== -->
     <main id="authenticatedMainContent" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         
-        <!-- Aviso si aún no ha elegido en su perfil a quién le toca regalar -->
-        <div id="missingTargetBanner" class="hidden mb-6 glass-panel border-l-4 border-l-amber-400 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-fade-in">
-            <div>
-                <h2 class="text-white font-bold text-base">
-                    <i class="fa-solid fa-user-secret text-amber-400 mr-2"></i>¿A quién te toca regalar en este intercambio?
-                </h2>
-                <p class="text-xs sm:text-sm text-steam-text mt-1">
-                    Ve a <strong>Mi Perfil</strong> y selecciona al miembro de la familia que te tocó en el sorteo para destacar su wishlist.
-                </p>
-            </div>
-            <button onclick="switchTab('profile')" class="steam-gradient-btn text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg shrink-0 shadow-lg">
-                Elegir destinatario en Mi Perfil
-            </button>
-        </div>
-
         <!-- Pestañas de Navegación -->
         <div class="flex flex-wrap gap-2 mb-6 border-b border-steam-card/60 pb-3">
             <button onclick="switchTab('friends')" id="tab-friends" 
@@ -315,14 +299,14 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- PESTAÑA 1: WISHLISTS DE AMIGOS (PRIORIZA AL DESTINATARIO)       -->
+        <!-- PESTAÑA 1: WISHLISTS DE AMIGOS ()       -->
         <!-- =============================================================== -->
         <section id="view-friends" class="space-y-6 animate-fade-in">
             <!-- Selector horizontal de amigos -->
             <div class="glass-panel rounded-xl p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-steam-muted">
-                        Miembros registrados del intercambio (tu destinatario asignado aparece primero):
+                        Miembros registrados del intercambio:
                     </h3>
                     <label class="inline-flex items-center gap-2 text-xs text-steam-muted cursor-pointer select-none">
                         <input type="checkbox" id="toggleShowBuyerNames" onchange="renderSelectedFriendWishlist()" class="rounded bg-steam-darkest border-steam-card text-steam-blue focus:ring-0">
@@ -476,7 +460,7 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- PESTAÑA 4: MI PERFIL Y ASIGNACIÓN DE DESTINATARIO               -->
+        <!-- PESTAÑA 4: MI PERFIL               -->
         <!-- =============================================================== -->
         <section id="view-profile" class="hidden max-w-2xl mx-auto space-y-6 animate-fade-in">
             <div class="glass-panel rounded-2xl p-6 border-t-4 border-t-steam-blue space-y-6">
@@ -499,28 +483,12 @@
                             class="w-full bg-steam-darkest border border-steam-card rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-steam-blue">
                     </div>
 
-                    <div class="bg-steam-darkest/80 border border-steam-green/30 rounded-xl p-4 space-y-3">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-gift text-steam-green text-lg"></i>
-                            <label for="profileAssignedTargetSelect" class="block text-sm font-bold text-white">
-                                ¿A quién te toca regalar en este intercambio?
-                            </label>
-                        </div>
-                        <p class="text-xs text-steam-muted">
-                            Elige de la lista de usuarios ya registrados en el intercambio a la persona que te tocó regalar. Su wishlist se destacará automáticamente como tu objetivo principal.
-                        </p>
-                        <select id="profileAssignedTargetSelect" 
-                            class="w-full bg-steam-navy text-white text-sm font-semibold rounded-lg px-3.5 py-2.5 border border-steam-card focus:outline-none focus:border-steam-green cursor-pointer">
-                            <option value="">-- Seleccionar destinatario --</option>
-                        </select>
-                    </div>
-
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                         <button type="button" onclick="handleLogout()" class="text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1.5">
                             <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión en este dispositivo
                         </button>
                         <button type="submit" id="btnSaveProfile" class="steam-green-btn text-white font-bold text-sm px-6 py-2.5 rounded-lg shadow-lg transition transform active:scale-95 flex items-center gap-2">
-                            <i class="fa-solid fa-floppy-disk"></i> Guardar Perfil y Destinatario
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Perfil
                         </button>
                     </div>
                 </form>
@@ -816,7 +784,6 @@
                     await setDoc(userDocRef, {
                         name: displayName,
                         email: email,
-                        assignedTargetId: null,
                         createdAt: Date.now()
                     });
                     showToast(`¡Cuenta creada! Bienvenido, ${displayName}`, "success");
@@ -865,12 +832,12 @@
                     await setDoc(userDocRef, {
                         name: fallbackName,
                         email: user.email || '',
-                        assignedTargetId: null,
                         createdAt: Date.now()
                     });
                 }
             } catch (e) {
                 console.error("Error verificando perfil:", e);
+                showToast("No se pudo crear tu perfil en la base de datos: " + (e.code || e.message), "error");
             }
         }
 
@@ -885,7 +852,10 @@
                 participants = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 participants.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                 refreshUI();
-            }, (err) => console.error("Error leyendo usuarios:", err));
+            }, (err) => {
+                console.error("Error leyendo usuarios:", err);
+                showToast("No se pueden leer los usuarios: " + (err.code || err.message), "error");
+            });
 
             // 2. Colección de juegos en wishlists
             unsubItems = onSnapshot(collection(db, 'wishlist_items'), (snapshot) => {
@@ -1208,22 +1178,8 @@ searchDebounceTimer = setTimeout(async () => {
 
         function renderAuthenticatedHeader() {
             const me = participants.find(p => p.id === activeParticipantId);
-            const missingTargetBanner = document.getElementById('missingTargetBanner');
             if (!me) return;
-
             document.getElementById('headerUserName').textContent = me.name;
-            const targetUser = me.assignedTargetId ? participants.find(p => p.id === me.assignedTargetId) : null;
-            const targetLabel = document.getElementById('headerAssignedTargetText');
-
-            if (targetUser) {
-                targetLabel.innerHTML = `<i class="fa-solid fa-gift mr-1"></i>Le regalas a: <strong>${escapeHtml(targetUser.name)}</strong>`;
-                targetLabel.className = "text-[10px] sm:text-xs text-steam-green font-semibold";
-                missingTargetBanner.classList.add('hidden');
-            } else {
-                targetLabel.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Elige a quién regalas`;
-                targetLabel.className = "text-[10px] sm:text-xs text-amber-300 font-semibold";
-                missingTargetBanner.classList.remove('hidden');
-            }
         }
 
         function renderProfileView() {
@@ -1231,26 +1187,16 @@ searchDebounceTimer = setTimeout(async () => {
             if (!me) return;
 
             document.getElementById('profileEmailLabel').textContent = me.email ? `Cuenta: ${me.email}` : 'Sesión activa';
-            document.getElementById('profileNameInput').value = me.name || '';
-
-            const select = document.getElementById('profileAssignedTargetSelect');
-            const otherUsers = participants.filter(p => p.id !== activeParticipantId);
-
-            if (otherUsers.length === 0) {
-                select.innerHTML = `<option value="">Aún no hay otros usuarios registrados</option>`;
-            } else {
-                select.innerHTML = `<option value="">-- Selecciona a quién te toca regalar --</option>` +
-                    otherUsers.map(u => 
-                        `<option value="${u.id}" ${me.assignedTargetId === u.id ? 'selected' : ''}>🎁 ${escapeHtml(u.name)}</option>`
-                    ).join('');
-            }
+            // No pisar lo que el usuario está escribiendo cuando llegan actualizaciones en vivo
+            const nameInput = document.getElementById('profileNameInput');
+            if (document.activeElement !== nameInput) nameInput.value = me.name || '';
         }
-        window.handleSaveProfile = async function(e) {
+
+       window.handleSaveProfile = async function(e) {
     e.preventDefault();
     if (!activeParticipantId || !db) return;
 
     const newName = document.getElementById('profileNameInput').value.trim();
-    const assignedTargetId = document.getElementById('profileAssignedTargetSelect').value || null;
     if (!newName) return;
 
     const btn = document.getElementById('btnSaveProfile');
@@ -1260,20 +1206,11 @@ searchDebounceTimer = setTimeout(async () => {
         const userDocRef = doc(db, 'users', activeParticipantId);
         await setDoc(userDocRef, {
             id: activeParticipantId,
-            email: auth?.currentFirebaseUser?.email || "",
-            name: newName,
-            assignedTargetId: assignedTargetId
+            email: currentFirebaseUser?.email || "",
+            name: newName
         }, { merge: true });
 
-        if (assignedTargetId) selectedFriendId = assignedTargetId;
-
-        const target = assignedTargetId ? participants.find(p => p.id === assignedTargetId) : null;
-        if (target) {
-            showToast(`Perfil guardado. Tu destinatario asignado es ${target.name}.`, "success");
-            switchTab('friends');
-        } else {
-            showToast("Perfil actualizado correctamente.", "success");
-        }
+        showToast("Perfil guardado correctamente.", "success");
     } catch (err) {
         console.error("Error guardando perfil:", err);
         showToast("No se pudo actualizar el perfil.", "error");
@@ -1368,16 +1305,9 @@ searchDebounceTimer = setTimeout(async () => {
 
         function renderFriendsPills() {
             const container = document.getElementById('friendsSelectorPills');
-            const me = participants.find(p => p.id === activeParticipantId);
-            const assignedId = me?.assignedTargetId || null;
-
             const friends = participants
                 .filter(p => p.id !== activeParticipantId)
-                .sort((a, b) => {
-                    if (a.id === assignedId) return -1;
-                    if (b.id === assignedId) return 1;
-                    return (a.createdAt || 0) - (b.createdAt || 0);
-                });
+                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
             if (friends.length === 0) {
                 container.innerHTML = `<p class="text-sm text-steam-muted">Aún no hay otros miembros registrados. Comparte el enlace de la página para que tus amigos creen su cuenta.</p>`;
@@ -1385,14 +1315,14 @@ searchDebounceTimer = setTimeout(async () => {
             }
 
             if (!selectedFriendId || !friends.some(f => f.id === selectedFriendId)) {
-                selectedFriendId = assignedId && friends.some(f => f.id === assignedId) ? assignedId : friends[0].id;
+                selectedFriendId = friends[0].id;
             }
 
             container.innerHTML = friends.map(friend => {
                 const friendGames = wishlistItems.filter(i => i.ownerId === friend.id);
                 const available = friendGames.filter(i => !getGlobalReservationForGame(i)).length;
                 const isSelected = friend.id === selectedFriendId;
-                const isMyAssignedTarget = friend.id === assignedId;
+                const isMyAssignedTarget = false;
 
                 return `
                     <button onclick="selectFriendTab('${friend.id}')" 
@@ -1423,8 +1353,7 @@ searchDebounceTimer = setTimeout(async () => {
         window.renderSelectedFriendWishlist = function() {
             const listContainer = document.getElementById('friendWishlistContainer');
             const friend = participants.find(p => p.id === selectedFriendId);
-            const me = participants.find(p => p.id === activeParticipantId);
-            const isMyAssignedTarget = friend && me && me.assignedTargetId === friend.id;
+            const isMyAssignedTarget = false;
 
             if (!friend) {
                 listContainer.innerHTML = '';
