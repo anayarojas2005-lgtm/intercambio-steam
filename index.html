@@ -1260,7 +1260,7 @@ searchDebounceTimer = setTimeout(async () => {
         const userDocRef = doc(db, 'users', activeParticipantId);
         await setDoc(userDocRef, {
             id: activeParticipantId,
-            email: auth?.currentUser?.email || "",
+            email: auth?.currentFirebaseUser?.email || "",
             name: newName,
             assignedTargetId: assignedTargetId
         }, { merge: true });
