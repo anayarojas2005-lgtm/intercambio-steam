@@ -925,12 +925,15 @@
             spinner.classList.remove('hidden');
             icon.classList.add('hidden');
 
-            searchDebounceTimer = setTimeout(async () => {
+searchDebounceTimer = setTimeout(async () => {
     try {
-        const response = await fetch(`/api/steam?term=${encodeURIComponent(trimmed)}`);
-        if (!response.ok) throw new Error("Error en /api/steam");
+        const steamEndpoint = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(trimmed)}&l=spanish&cc=US`;
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(steamEndpoint)}`;
+        const response = await fetch(proxyUrl);
+        if (!response.ok) throw new Error("Fallo en proxy CORS");
 
-        const data = await response.json();
+        const wrapper = await response.json();
+        const data = JSON.parse(wrapper.contents);
         const items = (data && data.items) ? data.items.slice(0, 8) : [];
 
         renderSteamSearchDropdown(items);
@@ -947,6 +950,7 @@
         icon.classList.remove('hidden');
     }
 }, 380);
+});
 
         function renderSteamSearchDropdown(items) {
             const resultsBox = document.getElementById('steamSearchResults');
