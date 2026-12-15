@@ -926,31 +926,27 @@
             icon.classList.add('hidden');
 
             searchDebounceTimer = setTimeout(async () => {
-                try {
-                    const steamEndpoint = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(trimmed)}&l=spanish&cc=US`;
-                    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(steamEndpoint)}`;
-                    const response = await fetch(proxyUrl);
-                    if (!response.ok) throw new Error("Fallo en proxy CORS");
+    try {
+        const response = await fetch(`/api/steam?term=${encodeURIComponent(trimmed)}`);
+        if (!response.ok) throw new Error("Error en /api/steam");
 
-                    const wrapper = await response.json();
-                    const data = JSON.parse(wrapper.contents);
-                    const items = (data && data.items) ? data.items.slice(0, 8) : [];
+        const data = await response.json();
+        const items = (data && data.items) ? data.items.slice(0, 8) : [];
 
-                    renderSteamSearchDropdown(items);
-                } catch (err) {
-                    console.warn("Búsqueda Steam en modo manual:", err);
-                    resultsBox.innerHTML = `
-                        <div class="p-3 text-xs text-steam-muted">
-                            No se pudo consultar el catálogo en este momento. Puedes ingresar el nombre y precio manualmente.
-                        </div>
-                    `;
-                    resultsBox.classList.remove('hidden');
-                } finally {
-                    spinner.classList.add('hidden');
-                    icon.classList.remove('hidden');
-                }
-            }, 380);
-        };
+        renderSteamSearchDropdown(items);
+    } catch (err) {
+        console.warn("Búsqueda Steam en modo manual:", err);
+        resultsBox.innerHTML = `
+            <div class="p-3 text-xs text-steam-muted">
+                No se pudo consultar el catálogo en este momento. Puedes ingresar el nombre y precio manualmente.
+            </div>
+        `;
+        resultsBox.classList.remove('hidden');
+    } finally {
+        spinner.classList.add('hidden');
+        icon.classList.remove('hidden');
+    }
+}, 380);
 
         function renderSteamSearchDropdown(items) {
             const resultsBox = document.getElementById('steamSearchResults');
