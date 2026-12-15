@@ -1245,8 +1245,7 @@ searchDebounceTimer = setTimeout(async () => {
                     ).join('');
             }
         }
-
-       window.handleSaveProfile = async function(e) {
+        window.handleSaveProfile = async function(e) {
     e.preventDefault();
     if (!activeParticipantId || !db) return;
 
@@ -1261,7 +1260,7 @@ searchDebounceTimer = setTimeout(async () => {
         const userDocRef = doc(db, 'users', activeParticipantId);
         await setDoc(userDocRef, {
             id: activeParticipantId,
-            email: currentUser?.email || "",
+            email: auth?.currentUser?.email || "",
             name: newName,
             assignedTargetId: assignedTargetId
         }, { merge: true });
