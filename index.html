@@ -107,7 +107,7 @@
                             Conectando...
                         </span>
                     </div>
-                    <p class="text-xs text-steam-muted hidden sm:block">Intercambio familiar sin juegos duplicados • Rango 45 - 60</p>
+                    <p class="text-xs text-steam-muted hidden sm:block">Intercambio familiar sin juegos duplicados • Rango <span data-budget="rangeShort"></span></p>
                 </div>
             </div>
 
@@ -222,8 +222,8 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-steam-muted">
                         <i class="fa-solid fa-wallet text-steam-blue mr-1"></i>Tu Gasto en Regalos:
                     </span>
-                    <span id="budgetTotalText" class="font-gamer text-xl sm:text-2xl font-bold text-white">$0.00</span>
-                    <span class="text-xs text-steam-muted font-mono">/ Rango objetivo: <strong class="text-steam-text">45.00 – 60.00</strong></span>
+                    <span id="budgetTotalText" class="font-gamer text-xl sm:text-2xl font-bold text-white">S/ 0.00</span>
+                    <span class="text-xs text-steam-muted font-mono">/ Rango objetivo: <strong class="text-steam-text" data-budget="range"></strong></span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -249,7 +249,7 @@
                 <div class="absolute top-0 bottom-0 flex flex-col items-center pointer-events-none" style="left: 60%;">
                     <div class="w-0.5 h-5 bg-amber-400 shadow"></div>
                     <span class="text-[10px] font-mono font-bold text-amber-300 bg-steam-darkest/90 px-1 rounded mt-0.5 border border-amber-500/30">
-                        Mín 45
+                        Mín <span data-budget="minNum"></span>
                     </span>
                 </div>
 
@@ -257,7 +257,7 @@
                 <div class="absolute top-0 bottom-0 flex flex-col items-center pointer-events-none" style="left: 80%;">
                     <div class="w-0.5 h-5 bg-steam-blue shadow"></div>
                     <span class="text-[10px] font-mono font-bold text-steam-blue bg-steam-darkest/90 px-1 rounded mt-0.5 border border-steam-blue/30">
-                        Ref 60
+                        Ref <span data-budget="maxNum"></span>
                     </span>
                 </div>
             </div>
@@ -406,9 +406,9 @@
                                 Precio Numérico *
                             </label>
                             <div class="relative">
-                                <span class="absolute left-3 top-2 text-steam-muted text-sm">$</span>
-                                <input type="number" id="gamePriceInput" step="0.01" min="0" required placeholder="29.99" 
-                                    class="w-full bg-steam-darkest border border-steam-card rounded-lg pl-7 pr-3 py-2 text-sm text-white placeholder-steam-muted/50 focus:outline-none focus:border-steam-blue font-mono">
+                                <span class="absolute left-3 top-2 text-steam-muted text-sm">S/</span>
+                                <input type="number" id="gamePriceInput" step="0.01" min="0" required placeholder="99.90" 
+                                    class="w-full bg-steam-darkest border border-steam-card rounded-lg pl-8 pr-3 py-2 text-sm text-white placeholder-steam-muted/50 focus:outline-none focus:border-steam-blue font-mono">
                             </div>
                         </div>
                         <div>
@@ -446,6 +446,11 @@
                             <i class="fa-solid fa-eye-slash text-steam-green mr-1"></i>Modo anti-spoilers activo: no verás qué juegos ya reservaron tus amigos.
                         </p>
                     </div>
+                    <button type="button" id="btnRefreshPrices" onclick="refreshWishlistPrices(false)"
+                        class="shrink-0 ml-3 text-xs font-bold bg-steam-card hover:bg-steam-blue/30 border border-steam-blue/40 text-steam-blue px-3 py-2 rounded-lg transition"
+                        title="Consulta en Steam el precio actual en soles y lo guarda en la base de datos">
+                        <i class="fa-solid fa-rotate mr-1"></i>Actualizar precios
+                    </button>
                 </div>
 
                 <div id="myWishlistContainer" class="space-y-3">
@@ -548,15 +553,15 @@
             <div class="bg-steam-darkest/90 border border-steam-card rounded-xl p-4 space-y-2 text-xs">
                 <div class="flex justify-between">
                     <span class="text-steam-muted">Tu gasto reservado actual:</span>
-                    <strong id="emModalCurrent" class="text-white font-mono">$0.00</strong>
+                    <strong id="emModalCurrent" class="text-white font-mono">S/ 0.00</strong>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-steam-muted">Te falta para el mínimo (45.00):</span>
-                    <strong id="emModalMinNeeded" class="text-amber-300 font-mono">$45.00</strong>
+                    <span class="text-steam-muted">Te falta para el mínimo (<span data-budget="min"></span>):</span>
+                    <strong id="emModalMinNeeded" class="text-amber-300 font-mono">S/ 45.00</strong>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-steam-muted">Margen hasta referencia (60.00):</span>
-                    <strong id="emModalMaxRef" class="text-steam-blue font-mono">$60.00</strong>
+                    <span class="text-steam-muted">Margen hasta referencia (<span data-budget="max"></span>):</span>
+                    <strong id="emModalMaxRef" class="text-steam-blue font-mono">S/ 60.00</strong>
                 </div>
                 <p class="text-[11px] text-steam-muted pt-2 border-t border-steam-card/60">
                     <i class="fa-solid fa-user-secret text-steam-green mr-1"></i>Se notificará a <strong>todos los usuarios</strong> para mantener el secreto de a quién le regalas.
@@ -568,7 +573,7 @@
                     Mensaje opcional para el grupo
                 </label>
                 <input type="text" id="emergencyNoteInput" maxlength="90" 
-                    placeholder="Ej. Necesito un indie o DLC de unos $15 para completar mi cuota..." 
+                    placeholder="Ej. Necesito un indie o DLC de unos S/ 20 para completar mi cuota..." 
                     class="w-full bg-steam-darkest border border-steam-card rounded-lg px-3 py-2 text-sm text-white placeholder-steam-muted/50 focus:outline-none focus:border-red-400">
             </div>
 
@@ -648,9 +653,12 @@
         }
 
         // Reglas de presupuesto del intercambio
-        const BUDGET_MIN = 45.00;
-        const BUDGET_MAX_REF = 60.00;
-        const BUDGET_BAR_SCALE_MAX = 75.00;
+        // Moneda y límites de gasto (en soles). Cambia estos valores si quieres otros montos.
+        const CURRENCY_SYMBOL = 'S/';
+        const CURRENCY_CODE = 'PEN';
+        const BUDGET_MIN = 45.00;           // mínimo obligatorio
+        const BUDGET_MAX_REF = 60.00;       // referencia superior
+        const BUDGET_BAR_SCALE_MAX = 75.00;  // escala total de la barra (mínimo = 60 %, referencia = 80 %)
 
         // Estado global
         let db = null;
@@ -721,7 +729,7 @@
         }
 
         function formatMoney(amount) {
-            return `$${Number(amount || 0).toFixed(2)}`;
+            return `${CURRENCY_SYMBOL} ${Number(amount || 0).toFixed(2)}`;
         }
 
         function escapeHtml(str) {
@@ -916,6 +924,7 @@
                 wishlistItems.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                 checkAutoResolveMyEmergency();
                 refreshUI();
+                maybeAutoRefreshPrices();
             }, (err) => console.error("Error leyendo wishlists:", err));
 
             // 3. Colección de alertas de emergencia activas
@@ -1340,13 +1349,13 @@ searchDebounceTimer = setTimeout(async () => {
                 statusMsg.innerHTML = `
                     <span class="text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-lg">
                         <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-                        Te faltan <strong>$${remaining}</strong> para el mínimo obligatorio de <strong>45.00</strong>.
+                        Te faltan <strong>${CURRENCY_SYMBOL} ${remaining}</strong> para el mínimo obligatorio de <strong>${formatMoney(BUDGET_MIN)}</strong>.
                     </span>
                 `;
                 if (picksBadge) {
                     picksBadge.innerHTML = `
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg">
-                            <i class="fa-solid fa-circle-exclamation"></i> Faltan $${remaining} para el mínimo (45.00)
+                            <i class="fa-solid fa-circle-exclamation"></i> Faltan ${CURRENCY_SYMBOL} ${remaining} para el mínimo (${formatMoney(BUDGET_MIN)})
                         </span>
                     `;
                 }
@@ -1356,7 +1365,7 @@ searchDebounceTimer = setTimeout(async () => {
                 statusMsg.innerHTML = `
                     <span class="text-steam-green bg-steam-green/15 border border-steam-green/30 px-2.5 py-1 rounded-lg">
                         <i class="fa-solid fa-circle-check mr-1"></i>
-                        ¡Rango ideal alcanzado! (45.00 – 60.00) Listo para regalar.
+                        ¡Rango ideal alcanzado! (${formatMoney(BUDGET_MIN)} – ${formatMoney(BUDGET_MAX_REF)}) Listo para regalar.
                     </span>
                 `;
                 if (picksBadge) {
@@ -1373,13 +1382,13 @@ searchDebounceTimer = setTimeout(async () => {
                 statusMsg.innerHTML = `
                     <span class="text-steam-blue bg-steam-blue/15 border border-steam-blue/30 px-2.5 py-1 rounded-lg">
                         <i class="fa-solid fa-rocket mr-1"></i>
-                        Superaste el límite superior de 60.00 (<strong>+$${extra}</strong> extra permitido).
+                        Superaste el límite superior de ${formatMoney(BUDGET_MAX_REF)} (<strong>+${CURRENCY_SYMBOL} ${extra}</strong> extra permitido).
                     </span>
                 `;
                 if (picksBadge) {
                     picksBadge.innerHTML = `
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-steam-blue/20 text-steam-blue border border-steam-blue/40 px-3 py-1.5 rounded-lg">
-                            <i class="fa-solid fa-star"></i> Válido (+$${extra} sobre 60.00 permitido)
+                            <i class="fa-solid fa-star"></i> Válido (+${CURRENCY_SYMBOL} ${extra} sobre ${formatMoney(BUDGET_MAX_REF)} permitido)
                         </span>
                     `;
                 }
@@ -1791,6 +1800,8 @@ searchDebounceTimer = setTimeout(async () => {
                     ownerId: activeParticipantId,
                     title,
                     price: numericPrice,
+                    priceCurrency: CURRENCY_CODE,
+                    priceUpdatedAt: Date.now(),
                     priority,
                     url,
                     appId: appIdVal || null,
@@ -1818,6 +1829,80 @@ searchDebounceTimer = setTimeout(async () => {
                 btn.disabled = false;
             }
         };
+
+        // Actualiza en Firestore el precio (en soles) de los juegos que vienen de Steam (tienen appId)
+        let isRefreshingPrices = false;
+        let pricesCheckedThisSession = false;
+        const PRICE_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 horas
+
+        window.refreshWishlistPrices = async function(silent) {
+            if (!db || !activeParticipantId || isRefreshingPrices) return;
+
+            const steamItems = wishlistItems.filter(i => i.appId);
+            if (steamItems.length === 0) {
+                if (!silent) showToast("No hay juegos de Steam para actualizar.", "info");
+                return;
+            }
+
+            isRefreshingPrices = true;
+            const btn = document.getElementById('btnRefreshPrices');
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+
+            try {
+                const ids = [...new Set(steamItems.map(i => String(i.appId)))];
+                const prices = {};
+                for (let i = 0; i < ids.length; i += 40) {
+                    const chunk = ids.slice(i, i + 40);
+                    const res = await fetch(`/api/steam-prices?ids=${chunk.join(',')}`);
+                    if (!res.ok) throw new Error('Error en /api/steam-prices');
+                    const data = await res.json();
+                    Object.assign(prices, data.prices || {});
+                }
+
+                const updates = [];
+                let unchanged = 0, noPrice = 0;
+                for (const item of steamItems) {
+                    const info = prices[String(item.appId)];
+                    // Solo se acepta el precio si Steam lo entrega en soles
+                    if (!info || info.currency !== CURRENCY_CODE || typeof info.final !== 'number') { noPrice++; continue; }
+                    const newPrice = info.final / 100;
+                    const same = Math.abs(newPrice - (Number(item.price) || 0)) < 0.005 && item.priceCurrency === CURRENCY_CODE;
+                    if (same) { unchanged++; continue; }
+                    updates.push(updateDoc(doc(db, 'wishlist_items', item.id), {
+                        price: newPrice,
+                        priceCurrency: CURRENCY_CODE,
+                        priceUpdatedAt: Date.now()
+                    }));
+                }
+
+                const results = await Promise.allSettled(updates);
+                const failed = results.filter(r => r.status === 'rejected').length;
+                const done = results.length - failed;
+
+                if (failed > 0) {
+                    console.error("Fallos al actualizar precios:", results.filter(r => r.status === 'rejected'));
+                    showToast(`Se actualizaron ${done} precios, pero ${failed} fallaron.`, "error");
+                } else if (!silent || done > 0) {
+                    const extra = noPrice > 0 ? ` (${noPrice} sin precio disponible en soles)` : '';
+                    showToast(done > 0 ? `Precios actualizados: ${done} juego(s)${extra}.` : `Los precios ya estaban al día${extra}.`, "success");
+                }
+            } catch (err) {
+                console.error("Error actualizando precios:", err);
+                if (!silent) showToast("No se pudieron consultar los precios en Steam. Intenta de nuevo.", "error");
+            } finally {
+                isRefreshingPrices = false;
+                if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); }
+            }
+        };
+
+        // Una vez por sesión: si hay precios viejos o en otra moneda, se actualizan solos
+        function maybeAutoRefreshPrices() {
+            if (pricesCheckedThisSession || !activeParticipantId || wishlistItems.length === 0) return;
+            pricesCheckedThisSession = true;
+            const needs = wishlistItems.some(i => i.appId &&
+                (i.priceCurrency !== CURRENCY_CODE || (Date.now() - (i.priceUpdatedAt || 0)) > PRICE_MAX_AGE_MS));
+            if (needs) setTimeout(() => window.refreshWishlistPrices(true), 1500);
+        }
 
         window.toggleSelectGame = async function(gameId, shouldSelect) {
             if (!activeParticipantId || !db) return;
@@ -1913,7 +1998,20 @@ searchDebounceTimer = setTimeout(async () => {
             }, 4200);
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        function applyBudgetLabels() {
+            const labels = {
+                min: formatMoney(BUDGET_MIN),
+                max: formatMoney(BUDGET_MAX_REF),
+                minNum: String(BUDGET_MIN),
+                maxNum: String(BUDGET_MAX_REF),
+                range: `${formatMoney(BUDGET_MIN)} – ${formatMoney(BUDGET_MAX_REF)}`,
+                rangeShort: `${CURRENCY_SYMBOL} ${BUDGET_MIN} - ${BUDGET_MAX_REF}`
+            };
+            document.querySelectorAll('[data-budget]').forEach(el => {
+                el.textContent = labels[el.dataset.budget] || '';
+            });
+        }
+        window.addEventListener('DOMContentLoaded', () => { applyBudgetLabels(); initApp(); });
     </script>
 </body>
 </html>
